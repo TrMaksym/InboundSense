@@ -1,7 +1,6 @@
 import asyncio
 
-from fastapi import APIRouter
-from fastapi.params import Depends
+from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -15,8 +14,8 @@ router = APIRouter(prefix="/search", tags=["search"])
 
 @router.post("/", response_model=SearchResponse)
 async def search(
-        request: SearchRequest,
-        db: AsyncSession = Depends(get_db),
+    request: SearchRequest,
+    db: AsyncSession = Depends(get_db),
 ):
     embeddings = await asyncio.to_thread(generate_embedding, [request.query])
     raw_vector = list(embeddings)[0]
@@ -28,31 +27,27 @@ async def search(
 
     distance = Chunk.embedding.cosine_distance(query_vector)
 
-    stmt = (
-        select(Chunk, distance.label("distance"))
-        .order_by(distance.asc())
-        .limit(request.limit)
-    )
+    stmt = select(Chunk, distance.label("distance"))
+
+    if request.similarity_threshold is not None:
+        max_distance = 1.0 - request.similarity_threshold
+        stmt = stmt.where(distance <= max_distance)
+
+    stmt = stmt.order_by(distance.asc()).limit(request.limit)
 
     result = await db.execute(stmt)
     rows = result.all()
 
-    results = []
-    for item, dist in rows:
-        similarity = float(1.0 - dist)
-
-        if request.similarity_threshold is not None and similarity < request.similarity_threshold:
-            continue
-
-        results.append(
-            SearchResultItem(
-                chunk_id=item.id,
-                event_id=item.event_id,
-                chunk_index=item.chunk_index,
-                content=item.content,
-                similarity=similarity,
-            )
+    results = [
+        SearchResultItem(
+            chunk_id=item.id,
+            event_id=item.event_id,
+            chunk_index=item.chunk_index,
+            content=item.content,
+            similarity=float(1.0 - dist),
         )
+        for item, dist in rows
+    ]
 
     return SearchResponse(
         query=request.query,

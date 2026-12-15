@@ -20,7 +20,7 @@ async def create_event(
     await db.commit()
     await db.refresh(event)
 
-    process_event_task.delay(str(event.id), event.text)
+    process_event_task.delay(str(event.id))
 
     return event
 

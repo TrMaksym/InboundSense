@@ -4,34 +4,54 @@
 ![Coverage](https://img.shields.io/badge/Coverage-80%25-brightgreen?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-3.11-blue?style=flat-square)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.110-teal?style=flat-square)
+![React](https://img.shields.io/badge/React-18-61dafb?style=flat-square)
+![Vite](https://img.shields.io/badge/Vite-5-646cff?style=flat-square)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%7C%20pgvector-29658e?style=flat-square)
 ![Celery](https://img.shields.io/badge/Celery-5.3-37814a?style=flat-square)
 
-An asynchronous, distributed NLP processing and event-driven classification pipeline built with FastAPI, utilizing Celery task queues, local embedding generation via ONNX Runtime, and dense vector similarity indexing with pgvector.
+An asynchronous, distributed NLP processing and event-driven classification pipeline built with FastAPI, utilizing Celery task queues, local embedding generation via ONNX Runtime, and dense vector similarity indexing with pgvector. Includes a built-in React/Vite single-page UI for real-time data ingestion and semantic querying.
 
 ---
 
 ## ⚡ Key Features
 
-* **Event Ingestion & Processing:** Asynchronous REST endpoints accepting high-throughput inbound text payloads with non-blocking status tracking.
-* **Semantic Vector Search:** Dense vector embeddings stored and indexed in PostgreSQL using `pgvector` with HNSW indexing for low-latency similarity queries.
-* **Local ML Inference (ONNX):** Hardware-optimized transformer inference using `onnxruntime` and `tokenizers`, avoiding heavy PyTorch runtime overhead.
-* **Text Chunking & Preprocessing:** Dynamic semantic chunking supporting variable token boundaries and metadata sanitization via `selectolax`.
-* **Background Tasks (Celery & Redis):** Asynchronous ingestion pipelines with automated task retry, exponential backoff, and dedicated worker pools.
-* **Database & Concurrency:** Asynchronous database engine powered by `SQLAlchemy 2.0` and `asyncpg` connection pooling.
-* **Pipeline Analytics & Metrics:** Real-time aggregation of total events, chunk statistics, status breakdowns, and category distributions via dedicated async endpoints.
-* **Automated CI/CD Quality Checks:** GitHub Actions pipeline executing integration suites with real health-checked PostgreSQL (`pgvector`) and Redis containers.
+- **
+Event Ingestion & Processing:** Asynchronous REST endpoints accepting high-throughput inbound text payloads with non-blocking status tracking.
+- **
+Semantic Vector Search:** Dense vector embeddings stored and indexed in PostgreSQL using `pgvector` with HNSW indexing for low-latency similarity queries.
+- **
+Interactive Web Dashboard:** Lightweight React front-end (Vite) supporting instant payload submission, dynamic vector queries, score metrics visualization, and Top-K thresholds.
+- **
+Local ML Inference (ONNX):** Hardware-optimized transformer inference using `onnxruntime` and `tokenizers`, avoiding heavy PyTorch runtime overhead.
+- **
+Text Chunking & Preprocessing:** Dynamic semantic chunking supporting variable token boundaries and metadata sanitization via `selectolax`.
+- **
+Background Tasks (Celery & Redis):** Asynchronous ingestion pipelines with automated task retry, exponential backoff, and dedicated worker pools.
+- **
+Database & Concurrency:** Asynchronous database engine powered by `SQLAlchemy 2.0` and `asyncpg` connection pooling.
+- **
+Pipeline Analytics & Metrics:** Real-time aggregation of total events, chunk statistics, status breakdowns, and category distributions via dedicated async endpoints.
+- **
+Automated CI/CD Quality Checks:** GitHub Actions pipeline executing integration suites with real health-checked PostgreSQL (`pgvector`) and Redis containers.
 
 ---
 
 ## 🛠 Tech Stack
 
-* **Core:** Python, FastAPI, Pydantic v2, Uvicorn
-* **Database:** PostgreSQL 16 (Production / Docker), pgvector, SQLAlchemy 2.0 (Async), asyncpg, Alembic
-* **Tasks & Caching:** Celery, Redis
-* **ML & NLP Engine:** ONNX Runtime, HuggingFace Tokenizers, fastembed
-* **Testing:** pytest, pytest-asyncio, pytest-cov (12 unit/integration tests, 80% coverage)
-* **DevOps & CI:** Docker, Docker Compose, GitHub Actions
+- **
+Core:** Python, FastAPI, Pydantic v2, Uvicorn
+- **
+Frontend:** React, Vite, JavaScript, CSS3
+- **
+Database:** PostgreSQL 16 (Production / Docker), pgvector, SQLAlchemy 2.0 (Async), asyncpg, Alembic
+- **
+Tasks & Caching:** Celery, Redis
+- **
+ML & NLP Engine:** ONNX Runtime, HuggingFace Tokenizers, fastembed
+- **
+Testing:** pytest, pytest-asyncio, pytest-cov (12 unit/integration tests, 80% coverage)
+- **
+DevOps & CI:** Docker, Docker Compose, GitHub Actions
 
 ---
 
@@ -54,9 +74,10 @@ An asynchronous, distributed NLP processing and event-driven classification pipe
 
 ### Option 1: Run with Docker Compose (Recommended)
 
-1. **Clone the repository:**
+1. **
+Clone the repository:**
    ```bash
-   git clone https://github.com/TrMaksym/InboundSense.git
+   git clone [https://github.com/TrMaksym/InboundSense.git](https://github.com/TrMaksym/InboundSense.git)
    cd InboundSense
    ```
 
@@ -90,7 +111,8 @@ The API will be available at `http://localhost:8000`.
 
 ### Option 2: Local Setup
 
-1. **Install dependencies via Poetry:**
+1. **
+Install dependencies via Poetry:**
    ```bash
    poetry install --with dev
    ```
@@ -114,6 +136,14 @@ The API will be available at `http://localhost:8000`.
    ```bash
    poetry run celery -A app.core.celery_app worker --loglevel=info
    ```
+
+6. **Launch React Frontend Client:**
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   The UI will be accessible locally at `http://localhost:5173`.
 
 ---
 
@@ -165,6 +195,9 @@ TOTAL                           517    105    80%
 ## 📖 API Documentation
 
 Interactive OpenAPI schemas are available out of the box:
-* **Swagger UI:** [http://localhost:8000/docs](http://localhost:8000/docs)
-* **ReDoc:** [http://localhost:8000/redoc](http://localhost:8000/redoc)
-* **OpenAPI Raw Schema:** [http://localhost:8000/openapi.json](http://localhost:8000/openapi.json)
+- **
+Swagger UI:** [http://localhost:8000/docs](http://localhost:8000/docs)
+- **
+ReDoc:** [http://localhost:8000/redoc](http://localhost:8000/redoc)
+- **
+OpenAPI Raw Schema:** [http://localhost:8000/openapi.json](http://localhost:8000/openapi.json)
