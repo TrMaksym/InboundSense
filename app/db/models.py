@@ -3,7 +3,8 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 from enum import Enum
-from sqlalchemy import Index
+from sqlalchemy import Index, Computed, UniqueConstraint
+from sqlalchemy.dialects.postgresql import TSVECTOR
 
 
 from pgvector.sqlalchemy import Vector
@@ -21,6 +22,10 @@ class EventStatus(str, Enum):
 
 class Event(Base):
     __tablename__ = "events"
+    __table_args__ = (
+        UniqueConstraint("source_id", "content_hash", name="uq_events_source_content_hash"),
+        Index("ix_events_content_hash", "content_hash")
+    )
     id: Mapped[uuid.UUID] = mapped_column(
         primary_key=True,
         default=uuid.uuid4
@@ -63,7 +68,7 @@ class Event(Base):
         default=None
     )
     source: Mapped[Source] = relationship("Source", back_populates="events")
-
+    content_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
 class Chunk(Base):
     __tablename__ = "chunks"
@@ -75,6 +80,11 @@ class Chunk(Base):
             postgresql_using="hnsw",
             postgresql_with={"m": 16, "ef_construction": 100},
             postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+        Index(
+            "idx_chunks_search_vector_gin",
+            "search_vector",
+            postgresql_using="gin",
         ),
     )
     id: Mapped[uuid.UUID] = mapped_column(
@@ -106,6 +116,7 @@ class Chunk(Base):
         "Event",
         back_populates="chunks",
     )
+    search_vector: Mapped[str] = mapped_column(TSVECTOR, Computed("to_tsvector('simple', coalesce(content, ''))", persisted=True))
 
 
 class SourceType(str, Enum):
